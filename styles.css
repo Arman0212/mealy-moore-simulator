@@ -225,3 +225,32 @@ table.tt select.missing { border-color: var(--err); background: var(--err-soft);
 
 /* ---------- Learn view ---------- */
 .learn { flex: 1; overflow: auto; padding: 1.2rem; }
+
+/* ---------- Step-by-step mode ---------- */
+.stepper-controls { display: flex; gap: 0.35rem; flex-wrap: wrap; margin-bottom: 0.5rem; }
+.step-counter { display: block; font-weight: 600; color: var(--muted); font-size: 0.85rem; margin-bottom: 0.4rem; }
+.step-intro { font-size: 0.9rem; color: var(--muted); margin: 0 0 0.6rem; }
+.step-log { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 0.4rem; counter-reset: step; }
+.step-item {
+  counter-increment: step;
+  position: relative;
+  padding: 0.5rem 0.6rem 0.5rem 2.1rem;
+  border: 1px solid var(--border); border-radius: 8px;
+  background: var(--panel); cursor: pointer; font-size: 0.92rem; line-height: 1.4;
+  transition: background 150ms, border-color 150ms, opacity 150ms;
+}
+.step-item::before {
+  content: counter(step);
+  position: absolute; left: 0.55rem; top: 0.5rem;
+  width: 1.2rem; height: 1.2rem; border-radius: 50%;
+  display: grid; place-items: center; font-size: 0.72rem; font-weight: 700;
+  background: var(--panel-2); color: var(--muted);
+}
+.step-item:hover { border-color: var(--accent); }
+.step-item.future { opacity: 0.45; }
+.step-item.current { background: var(--accent-soft); border-color: var(--accent); border-width: 2px; }
+.step-item.current::before { background: var(--accent); color: var(--accent-text); }
+.step-kind { display: block; font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--accent); }
+.colour-key { margin-top: 0.4rem; font-size: 0.82rem; display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; }
+.key-item { display: inline-flex; align-items: center; gap: 0.25rem; font-family: var(--mono); }
+.swatch { display: inline-block; width: 0.9rem; height: 0.9rem; border-radius: 3px; }

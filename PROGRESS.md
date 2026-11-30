@@ -15,9 +15,9 @@
 ### UI
 - [x] Layout: header, left panel (machine editor), centre (graph(s)), right panel (step log / tester). Clean, modern, readable on a projector; light and dark theme
 - [x] Machine editor: choose Mealy/Moore, edit as a transition table (add/remove states, symbols), and load any example from a dropdown; live validation messages
-- [ ] Graph view: Cytoscape with dagre layout; Mealy edges labelled `a/o`; Moore states labelled `q / o`; start-state arrow; draggable nodes
-- [ ] Side-by-side view: original machine on the left, converted machine on the right
-- [ ] Step-by-step mode: Prev / Next / Play / Reset buttons; each step highlights the affected states/edges in both graphs (e.g. incoming edges coloured by output when a state is split) and shows the plain-English `reason` in the log
+- [x] Graph view: Cytoscape with dagre layout; Mealy edges labelled `a/o`; Moore states labelled `q / o`; start-state arrow; draggable nodes
+- [x] Side-by-side view: original machine on the left, converted machine on the right
+- [x] Step-by-step mode: Prev / Next / Play / Reset buttons; each step highlights the affected states/edges in both graphs (e.g. incoming edges coloured by output when a state is split) and shows the plain-English `reason` in the log
 - [ ] String tester: input box, runs both machines with animated highlighting of current state and edge; shows both output tapes aligned, with Moore's initial output shaded and a ✅/❌ equivalence verdict
 - [ ] Equivalence panel: "Verify all strings up to length N" button showing pass or the counterexample
 - [ ] Minimize toggle for the converted machine
@@ -116,3 +116,21 @@
   `--headless=new --enable-logging=stderr --virtual-time-budget=4000 --screenshot=... URL` and grep
   stderr for "CONSOLE" to catch JS errors. Serve with `python3 -m http.server 5173` (or npx serve).
   Editor interactions were verified with a throwaway probe page (deleted). No console errors.
+
+### 2026-12-01 — iteration 6
+- Verified the (previously committed but unticked) graph view + side-by-side panes in headless
+  Chrome: both graphs render, no console errors → ticked.
+- Added `src/ui/stepper.js`: `createStepper(container, {onStep})` → `{setSteps(steps, colourFor,
+  introText), reset, next, prev, togglePlay, stop, index}`. Index -1 = overview (onStep(null)).
+  Reset/Prev/Play(1.8 s per step)/Next buttons, clickable step log (current highlighted, future
+  faded), colour key when a step's edges carry 2+ outputs, keyboard ←/→/Space/Home (only when
+  the Steps tab is visible and focus is not in a form field).
+- main.js `showStep` applies `step.highlight.original/result` to the two graphs with
+  `colourStatesByOutput: true`.
+- graph.js FIX: output colours used Cytoscape style bypass, which the class transition
+  overrode (edges stayed accent-blue). Now uses class `hl-out` + `data(hlColour)`; colour
+  properties are no longer in `transition-property` (they rendered washed out mid-transition).
+- For the Minimize toggle (later item): the converted graph will show different state names
+  than the conversion steps refer to. Plan: when minimised, feed the stepper `minimize().steps`
+  (they have the same highlight shape? NO — minimize steps carry `partition`/`states`, not
+  `highlight`; build highlight in the UI from those fields or add `highlight` in minimize.js).

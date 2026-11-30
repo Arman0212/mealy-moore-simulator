@@ -9,7 +9,8 @@
 import { createEditor } from "./ui/editor.js";
 import { initTheme } from "./ui/theme.js";
 import { el, clear } from "./ui/dom.js";
-import { createGraph } from "./ui/graph.js";
+import { createGraph, outputColour } from "./ui/graph.js";
+import { createStepper } from "./ui/stepper.js";
 import { convert } from "./core/convert.js";
 import { MEALY } from "./core/machine.js";
 import { getExample } from "./core/examples.js";
@@ -88,14 +89,36 @@ function renderAll() {
   renderSteps();
 }
 
-function renderSteps() {
-  const box = $("#side-steps");
-  clear(box);
-  if (!app.result) {
-    box.append(el("p", { class: "placeholder" }, "No conversion yet — the machine is not valid."));
+// ---------- Step-by-step replay of the conversion ----------
+// The stepper only replays app.result.steps; each step says which states/edges to light up
+// in the original graph and in the converted graph.
+const stepsBox = $("#side-steps");
+const stepsEmpty = el("p", { class: "placeholder" }, "No conversion yet — the machine is not valid.");
+const stepper = createStepper(stepsBox, { onStep: showStep });
+stepsBox.prepend(stepsEmpty);
+
+function showStep(step) {
+  if (!step) {
+    graphs.original.clearHighlight();
+    graphs.converted.clearHighlight();
     return;
   }
-  box.append(el("ol", {}, app.result.steps.map((s) => el("li", {}, s.reason))));
+  // colourStatesByOutput: in a Moore graph, colour each highlighted state's border by its
+  // output, matching the colours of the Mealy edges that carry that output.
+  graphs.original.highlight({ ...step.highlight.original, colourStatesByOutput: true });
+  graphs.converted.highlight({ ...step.highlight.result, colourStatesByOutput: true });
+}
+
+function renderSteps() {
+  const ok = Boolean(app.result);
+  stepsEmpty.hidden = ok;
+  for (const child of stepsBox.children) if (child !== stepsEmpty) child.hidden = !ok;
+  if (!ok) return stepper.setSteps([]);
+  const machine = app.original;
+  const direction = machine.type === MEALY ? "Mealy → Moore" : "Moore → Mealy";
+  stepper.setSteps(app.result.steps, (o) => outputColour(machine, o),
+    `${direction}: ${app.result.steps.length} steps. Press Next (or →) to walk through the ` +
+    "conversion; affected states and edges light up in both graphs. Click any step to jump to it.");
 }
 
 $("#side-tester").append(el("p", { class: "placeholder" }, "String tester — coming soon."));

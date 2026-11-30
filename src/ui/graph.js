@@ -66,7 +66,7 @@ function buildStyle() {
         "font-weight": 600,
         "text-valign": "center",
         "text-halign": "center",
-        "transition-property": "background-color, border-color, border-width",
+        "transition-property": "border-width",
         "transition-duration": "180ms",
       },
     },
@@ -95,7 +95,7 @@ function buildStyle() {
         "text-background-shape": "roundrectangle",
         "loop-direction": "-45deg",
         "loop-sweep": "-60deg",
-        "transition-property": "line-color, target-arrow-color, width",
+        "transition-property": "width",
         "transition-duration": "180ms",
       },
     },
@@ -103,6 +103,10 @@ function buildStyle() {
     // Highlight from a conversion step.
     { selector: "node.hl", style: { "border-color": accent, "border-width": 4, "background-color": cssVar("--accent-soft") } },
     { selector: "edge.hl", style: { width: 4, "line-color": accent, "target-arrow-color": accent } },
+    // Highlight coloured by output symbol: the colour is stored in the element's data
+    // (hlColour) so one rule serves every output. Listed after .hl so it wins.
+    { selector: "edge.hl-out", style: { "line-color": "data(hlColour)", "target-arrow-color": "data(hlColour)" } },
+    { selector: "node.hl-out", style: { "border-color": "data(hlColour)" } },
     // Everything not highlighted is faded so the eye goes to the step.
     { selector: ".dim", style: { opacity: 0.3 } },
     // Current position while simulating a string.
@@ -205,9 +209,7 @@ export function createGraph(container) {
 
   function clearHighlight() {
     if (!cy) return;
-    cy.elements().removeClass("hl dim active");
-    cy.edges().removeStyle("line-color target-arrow-color");
-    cy.nodes().removeStyle("border-color");
+    cy.elements().removeClass("hl hl-out dim active");
   }
 
   // Keep the graph sized to its pane (the pane changes size with the window / layout).
@@ -253,7 +255,7 @@ export function createGraph(container) {
         const n = cy.getElementById(nodeId(q));
         n.removeClass("dim").addClass("hl");
         if (colourStatesByOutput && machine.type !== MEALY) {
-          n.style("border-color", outputColour(machine, machine.outputs[q]));
+          n.data("hlColour", outputColour(machine, machine.outputs[q])).addClass("hl-out");
         }
       }
       for (const e of edges) {
@@ -264,7 +266,9 @@ export function createGraph(container) {
         edge.target().removeClass("dim");
         if (e.output !== undefined) {
           const c = outputColour(machine, e.output);
-          edge.style({ "line-color": c, "target-arrow-color": c });
+          // NB: parallel transitions share one drawn edge, so if two of them carry different
+          // outputs the last one listed decides the colour.
+          edge.data("hlColour", c).addClass("hl-out");
         }
       }
     },
