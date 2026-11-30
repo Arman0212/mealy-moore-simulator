@@ -20,8 +20,8 @@
 - [x] Step-by-step mode: Prev / Next / Play / Reset buttons; each step highlights the affected states/edges in both graphs (e.g. incoming edges coloured by output when a state is split) and shows the plain-English `reason` in the log
 - [x] String tester: input box, runs both machines with animated highlighting of current state and edge; shows both output tapes aligned, with Moore's initial output shaded and a ✅/❌ equivalence verdict
 - [x] Equivalence panel: "Verify all strings up to length N" button showing pass or the counterexample
-- [ ] Minimize toggle for the converted machine
-- [ ] Export/import machine as JSON; export each graph as PNG
+- [x] Minimize toggle for the converted machine
+- [x] Export/import machine as JSON; export each graph as PNG
 - [ ] Theory panel ("Learn" tab): short explanation of Mealy vs Moore, both algorithms, the n vs n+1 output note, with a small worked example
 
 ### Finish
@@ -157,3 +157,22 @@
   (main.js switches tab + `tester.setInput`). Verified both outcomes with a throwaway probe page
   (a deliberately broken Moore machine). With a real conversion it always passes, as it should.
 - Next: Minimize toggle — remember to feed the minimised machine to graphs.converted, tester AND verify.
+
+### 2026-12-01 — iteration 8
+- Minimize toggle done. `minimize.js` gained `stateMapFromOrigin(origin)` (old → merged name)
+  and `mapHighlight({states, edges}, map)` (tested in minimize.test.js). main.js now keeps
+  `app.min = minimize(app.result.machine)` (always computed when valid), `app.minimize` (toggle)
+  and `app.stepMode` ("convert" | "minimize"); `shownMachine()` = the converted machine on screen,
+  fed to graphs.converted, tester AND verify. Toggle = checkbox `#minimize-toggle` in the
+  Converted pane header; badge shows "· minimised 4→3" / "· already minimal". While minimised the
+  Steps tab shows a "Conversion steps | Minimisation steps" switch; conversion highlights on the
+  right graph are mapped through origin; minimisation steps are drawn on the minimised graph only
+  (the unminimised machine isn't drawn). Only `detect-101-moore` actually shrinks (4→3), handy for the demo.
+- Export/import done. Pure `machineToJSON(m)` / `parseMachineJSON(text)` → `{ok, machine|error}`
+  in machine.js (shape check + numbers→strings; incomplete machines are accepted so the editor can
+  show what's missing). `src/ui/io.js`: downloadText, downloadDataUrl, pickTextFile, slug, toast.
+  Pane buttons: ⬇ PNG / ⬇ JSON on both panes, ⬆ Import on the original. File names like
+  `split-demo-mealy-converted-moore-min.json`. Verified in headless Chrome with a probe page
+  (stubbed anchor clicks + a DataTransfer file). 55 tests pass.
+- GOTCHA: native `Element.append(null)` inserts the text "null" — only `el()` skips nulls.
+- Next: Learn tab (theory panel), currently a placeholder appended in main.js.

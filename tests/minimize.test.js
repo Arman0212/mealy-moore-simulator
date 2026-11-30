@@ -70,3 +70,18 @@ test("minimizing a converted Moore machine keeps behaviour", () => {
   assert.ok(min.states.length <= moore.states.length);
   assert.equal(compareMachines(mealy, min).equivalent, true);
 });
+
+test("mapHighlight translates conversion highlights onto the minimised machine", async () => {
+  const { stateMapFromOrigin, mapHighlight } = await import("../src/core/minimize.js");
+  const { origin } = minimize(bloated);
+  const map = stateMapFromOrigin(origin);
+  assert.equal(map.e1, "{e1,e2}");
+  assert.equal(map.e2, "{e1,e2}");
+  assert.equal(map.junk, undefined); // unreachable → removed
+  const out = mapHighlight({
+    states: ["e1", "e2", "junk", "o"],
+    edges: [{ from: "e1", symbol: "1", output: "O" }, { from: "e2", symbol: "1" }, { from: "junk", symbol: "0" }],
+  }, map);
+  assert.deepEqual(out.states, ["{e1,e2}", "o"]);
+  assert.deepEqual(out.edges, [{ from: "{e1,e2}", symbol: "1", output: "O" }]);
+});

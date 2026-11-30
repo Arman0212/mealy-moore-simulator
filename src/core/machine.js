@@ -217,3 +217,80 @@ export function createBlankMachine(type = MEALY) {
   };
   return m;
 }
+
+// ---------------------------------------------------------------------------
+// JSON export / import
+// ---------------------------------------------------------------------------
+
+/** Pretty JSON for a machine (only the model's fields, in a fixed, readable order). */
+export function machineToJSON(m) {
+  const { type, states, inputAlphabet, outputAlphabet, start, transitions, outputs } = m;
+  return JSON.stringify({ type, states, inputAlphabet, outputAlphabet, start, transitions, outputs }, null, 2);
+}
+
+/**
+ * Parse machine JSON typed or uploaded by the user.
+ * Returns { ok: true, machine } or { ok: false, error }.
+ *
+ * Only the SHAPE is checked here (right kinds of values, so the editor can show it).
+ * The machine may still be incomplete — the editor then shows validateMachine()'s errors
+ * live, exactly as if the user had typed it in. Numbers are turned into strings
+ * ({"0": 1} → {"0": "1"}) because hand-written JSON often uses them for symbols.
+ */
+export function parseMachineJSON(text) {
+  let data;
+  try {
+    data = JSON.parse(text);
+  } catch (e) {
+    return { ok: false, error: `Not valid JSON: ${e.message}` };
+  }
+  if (!data || typeof data !== "object" || Array.isArray(data)) {
+    return { ok: false, error: "The file must contain one JSON object describing a machine." };
+  }
+  const type = String(data.type ?? "").toLowerCase();
+  if (type !== MEALY && type !== MOORE) {
+    return { ok: false, error: `"type" must be "mealy" or "moore" (got ${JSON.stringify(data.type)}).` };
+  }
+  const isScalar = (v) => typeof v === "string" || typeof v === "number";
+  const isObj = (v) => v && typeof v === "object" && !Array.isArray(v);
+
+  const list = (key) => {
+    const v = data[key] ?? [];
+    if (!Array.isArray(v) || !v.every(isScalar)) throw new Error(`"${key}" must be a list of names.`);
+    return [...new Set(v.map(String))];
+  };
+  try {
+    const states = list("states");
+    const inputAlphabet = list("inputAlphabet");
+    const outputAlphabet = list("outputAlphabet");
+
+    // transitions: { q: { a: q' } } — keep only scalar entries.
+    const transitions = {};
+    const rawT = data.transitions ?? {};
+    if (!isObj(rawT)) throw new Error('"transitions" must be an object like { "q0": { "0": "q1" } }.');
+    for (const [q, row] of Object.entries(rawT)) {
+      if (!isObj(row)) throw new Error(`"transitions.${q}" must be an object like { "0": "q1" }.`);
+      transitions[q] = {};
+      for (const [a, to] of Object.entries(row)) if (isScalar(to)) transitions[q][a] = String(to);
+    }
+
+    // outputs: Mealy { q: { a: o } }, Moore { q: o }.
+    const outputs = {};
+    const rawO = data.outputs ?? {};
+    if (!isObj(rawO)) throw new Error('"outputs" must be an object.');
+    for (const [q, v] of Object.entries(rawO)) {
+      if (type === MEALY) {
+        if (!isObj(v)) throw new Error(`Mealy "outputs.${q}" must be an object like { "0": "a" }.`);
+        outputs[q] = {};
+        for (const [a, o] of Object.entries(v)) if (isScalar(o)) outputs[q][a] = String(o);
+      } else {
+        if (!isScalar(v)) throw new Error(`Moore "outputs.${q}" must be a single output symbol.`);
+        outputs[q] = String(v);
+      }
+    }
+    const start = isScalar(data.start) ? String(data.start) : states[0] ?? "";
+    return { ok: true, machine: { type, states, inputAlphabet, outputAlphabet, start, transitions, outputs } };
+  } catch (e) {
+    return { ok: false, error: e.message };
+  }
+}

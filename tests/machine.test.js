@@ -94,3 +94,36 @@ test("reachableStates, allWords, formatWord", () => {
   assert.equal(formatWord(["a", "b"]), "ab");
   assert.equal(formatWord(["ab", "c"]), "ab c");
 });
+
+test("machine JSON export/import round-trips every example", async () => {
+  const { machineToJSON, parseMachineJSON } = await import("../src/core/machine.js");
+  const { EXAMPLES } = await import("../src/core/examples.js");
+  for (const { machine } of EXAMPLES) {
+    const r = parseMachineJSON(machineToJSON(machine));
+    assert.equal(r.ok, true);
+    assert.deepEqual(r.machine, machine);
+  }
+});
+
+test("parseMachineJSON rejects bad files with clear messages and normalises numbers", async () => {
+  const { parseMachineJSON, validateMachine } = await import("../src/core/machine.js");
+  assert.match(parseMachineJSON("{oops").error, /Not valid JSON/);
+  assert.match(parseMachineJSON("[1,2]").error, /one JSON object/);
+  assert.match(parseMachineJSON('{"type":"turing"}').error, /"type" must be/);
+  assert.match(parseMachineJSON('{"type":"moore","states":"q0"}').error, /"states" must be a list/);
+  assert.match(parseMachineJSON('{"type":"mealy","states":["q"],"outputs":{"q":"a"}}').error, /Mealy "outputs.q"/);
+  const r = parseMachineJSON(JSON.stringify({
+    type: "Moore", states: ["p"], inputAlphabet: [0, 1], outputAlphabet: [7],
+    transitions: { p: { 0: "p", 1: "p" } }, outputs: { p: 7 },
+  }));
+  assert.equal(r.ok, true);
+  assert.equal(r.machine.type, "moore");
+  assert.equal(r.machine.start, "p"); // defaults to the first state
+  assert.deepEqual(r.machine.inputAlphabet, ["0", "1"]);
+  assert.equal(r.machine.outputs.p, "7");
+  assert.equal(validateMachine(r.machine).valid, true);
+  // Incomplete but well-shaped machines are accepted (the editor shows what is missing).
+  const inc = parseMachineJSON('{"type":"mealy","states":["q"],"inputAlphabet":["0"],"outputAlphabet":["a"]}');
+  assert.equal(inc.ok, true);
+  assert.equal(validateMachine(inc.machine).valid, false);
+});

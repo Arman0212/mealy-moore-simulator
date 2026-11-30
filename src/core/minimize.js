@@ -202,3 +202,39 @@ export function minimize(input) {
 
   return { machine, steps, origin };
 }
+
+// ---------------------------------------------------------------------------
+// Helpers for showing OTHER steps on a minimised machine.
+//
+// When the UI shows the minimised converted machine, the conversion steps still talk about
+// the unminimised state names (e.g. "A/y"). These helpers translate a step's highlight
+// ({ states, edges }) onto the minimised machine's names (e.g. "{A/y,B/y}").
+// ---------------------------------------------------------------------------
+
+/** Reverse of minimize().origin: oldState → merged state name (dropped states are absent). */
+export function stateMapFromOrigin(origin) {
+  const map = {};
+  for (const [merged, olds] of Object.entries(origin)) for (const q of olds) map[q] = merged;
+  return map;
+}
+
+/**
+ * Translate a highlight `{ states, edges }` through `oldToNew`. States/edges of removed
+ * (unreachable) states are dropped; duplicates (two old states merged into one) collapse.
+ * Edges are { from, symbol, output? }: since the machine is deterministic, renaming `from`
+ * is enough — the graph looks up the target itself.
+ */
+export function mapHighlight({ states = [], edges = [] } = {}, oldToNew) {
+  const newStates = [...new Set(states.filter((q) => q in oldToNew).map((q) => oldToNew[q]))];
+  const seen = new Set();
+  const newEdges = [];
+  for (const e of edges) {
+    if (!(e.from in oldToNew)) continue;
+    const from = oldToNew[e.from];
+    const key = `${from}\u0000${e.symbol}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    newEdges.push({ ...e, from });
+  }
+  return { states: newStates, edges: newEdges };
+}
