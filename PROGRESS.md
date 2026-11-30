@@ -5,8 +5,8 @@
 ### Core
 - [x] package.json, folder layout, git init, vendored libs in lib/
 - [x] machine.js: model, validation, simulate (returns path of states + output tape)
-- [ ] convert.js: mooreToMealy with steps
-- [ ] convert.js: mealyToMoore with steps (state splitting, start-state edge case, unreachable states)
+- [x] convert.js: mooreToMealy with steps
+- [x] convert.js: mealyToMoore with steps (state splitting, start-state edge case, unreachable states)
 - [ ] checkEquivalence + round-trip helper (Mealy→Moore→Mealy and Moore→Mealy→Moore)
 - [ ] minimize.js: remove unreachable states + merge equivalent states (partition refinement), with steps
 - [ ] examples.js: at least 5 machines: 1's complement (Mealy), "detect 101" sequence detector (Mealy and Moore), mod-3 remainder of binary number (Moore), even/odd parity (Moore), a Mealy machine where one state is entered with 2+ different outputs (so splitting is visible)
@@ -44,3 +44,20 @@
   `assertValid`, `tokenize`, `simulate(m, input)` → `{ok, error?, input, path, steps[{from,symbol,to,output}], outputs}`
   (Moore outputs n+1, Mealy n), `reachableStates`, `allWords(alphabet, maxLen)`, `formatWord`,
   `createBlankMachine(type)`.
+
+### 2026-12-01 — iteration 2
+- Added `src/core/convert.js`: `mooreToMealy`, `mealyToMoore`, `convert` (dispatch by type),
+  constants `SPLIT_SEP` ("/") and `NO_INPUT_MARK` ("ε"). Each returns `{ machine, steps, origin }`.
+  - `origin[newState] = originalState` (lets the UI link the two graphs).
+  - Every step: `{ kind, reason, highlight: { original:{states,edges}, result:{states,edges} }, ...}`;
+    edges are `{from, symbol, output?}` (deterministic, so (from,symbol) identifies an edge;
+    `output` is for colouring by output). Step kinds — Moore→Mealy: copy-states, add-edges,
+    initial-output, done. Mealy→Moore: remove-unreachable, keep-state, split-state,
+    start-no-incoming, choose-start, add-edges, done.
+  - Mealy→Moore first drops unreachable states, THEN collects incoming outputs only from kept
+    states (so edges from dead states don't create spurious copies). Start with no incoming edge →
+    copy `q/ε` with output = outputAlphabet[0]. Otherwise start = copy for the first incoming
+    output. Names made unique with a `(2)` suffix if they'd collide.
+- `tests/convert.test.js` (7 tests) uses a local `assertSameBehaviour` helper; switch it to
+  `checkEquivalence` once that exists (next item: checkEquivalence + round-trip, likely in convert.js
+  or a new `src/core/equivalence.js`).
