@@ -25,7 +25,7 @@
 - [x] Theory panel ("Learn" tab): short explanation of Mealy vs Moore, both algorithms, the n vs n+1 output note, with a small worked example
 
 ### Finish
-- [ ] README.md: what it is, how to run (`npx serve .`), how to deploy to GitHub Pages, feature list, algorithm explanation, suggested 5-member team split
+- [x] README.md: what it is, how to run (`npx serve .`), how to deploy to GitHub Pages, feature list, algorithm explanation, suggested 5-member team split
 - [ ] No console errors: serve the app (`npx serve . -l 5173`) and load it with a headless check if possible (e.g. a small Node script fetching index.html and every module path to confirm 200s); fix broken imports
 - [ ] Final review: re-read every file, fix bugs, inconsistent naming and dead code; make sure all examples work in the UI paths; all tests pass
 
@@ -186,4 +186,6 @@
   "Open this example in the simulator" loads it into the editor and switches tab (main.js).
 - New example `worked-example-mealy` (2 Mealy states → q0/a, q0/b, q1/b) in examples.js, with a
   dedicated test in examples.test.js. 57 tests pass. Checked in headless Chrome: no console errors.
-- Next: README.md.
+- README.md written (run, tests, GitHub Pages, features, algorithms, structure, 5-member split).
+- Next: "No console errors" item — write a small Node script (e.g. tests/../scripts/check-serve.mjs)
+  that serves/fetches index.html + every module/import path and confirms 200s; then final review.
