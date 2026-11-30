@@ -1,0 +1,227 @@
+/* styles.css — layout and theme for the Mealy ↔ Moore simulator.
+   Colours are CSS variables so the dark theme only has to override them. */
+
+:root {
+  --bg: #f4f6fb;
+  --panel: #ffffff;
+  --panel-2: #eef1f7;
+  --text: #1b2233;
+  --muted: #5b6478;
+  --border: #d6dbe6;
+  --accent: #3157d5;
+  --accent-text: #ffffff;
+  --accent-soft: #e3e9fc;
+  --ok: #1f8a4c;
+  --ok-soft: #e1f4e8;
+  --err: #c62f2f;
+  --err-soft: #fbe5e5;
+  --warn: #a86400;
+  --shadow: 0 1px 3px rgba(20, 30, 60, 0.08), 0 4px 16px rgba(20, 30, 60, 0.05);
+  --radius: 10px;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-size: 16px;
+}
+
+[data-theme="dark"] {
+  --bg: #11151f;
+  --panel: #1a2030;
+  --panel-2: #232a3d;
+  --text: #e8ecf5;
+  --muted: #9aa4ba;
+  --border: #323b52;
+  --accent: #7b9bff;
+  --accent-text: #0d1220;
+  --accent-soft: #263258;
+  --ok: #4cd38a;
+  --ok-soft: #173a29;
+  --err: #ff7b7b;
+  --err-soft: #4a1e24;
+  --warn: #ffb547;
+  --shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+}
+
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body {
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.45;
+  display: flex;
+  flex-direction: column;
+}
+[hidden] { display: none !important; }
+h1, h2, h3 { margin: 0; }
+h2 { font-size: 1.05rem; }
+code, .mono { font-family: var(--mono); }
+
+/* ---------- Header ---------- */
+.app-header {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  padding: 0.7rem 1.2rem;
+  background: var(--panel);
+  border-bottom: 1px solid var(--border);
+  box-shadow: var(--shadow);
+}
+.brand { display: flex; align-items: center; gap: 0.75rem; flex: 1; min-width: 0; }
+.logo {
+  font-size: 1.6rem; width: 2.4rem; height: 2.4rem; display: grid; place-items: center;
+  background: var(--accent); color: var(--accent-text); border-radius: 10px; font-weight: 700;
+}
+.app-header h1 { font-size: 1.25rem; }
+.subtitle { margin: 0; color: var(--muted); font-size: 0.85rem; }
+
+/* ---------- Buttons, inputs ---------- */
+.btn {
+  font: inherit; font-size: 0.9rem;
+  padding: 0.4rem 0.8rem;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--panel-2);
+  color: var(--text);
+  cursor: pointer;
+}
+.btn:hover { border-color: var(--accent); }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.btn.primary { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+.btn.ghost { background: transparent; }
+.btn.small { padding: 0.15rem 0.45rem; font-size: 0.8rem; }
+.btn.icon { padding: 0.1rem 0.4rem; line-height: 1; }
+
+input[type="text"], input[type="number"], select {
+  font: inherit; font-size: 0.9rem;
+  padding: 0.3rem 0.45rem;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--panel);
+  color: var(--text);
+  min-width: 0;
+}
+input:focus, select:focus, .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+/* ---------- Tabs ---------- */
+.main-tabs, .side-tabs { display: flex; gap: 0.25rem; }
+.tab {
+  font: inherit; font-size: 0.95rem;
+  padding: 0.4rem 0.9rem;
+  border: none; border-radius: 8px;
+  background: transparent; color: var(--muted);
+  cursor: pointer;
+}
+.tab:hover { color: var(--text); background: var(--panel-2); }
+.tab.active { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+
+/* ---------- Main layout: editor | graphs | side panel ---------- */
+.layout {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(300px, 360px) 1fr minmax(300px, 360px);
+  gap: 0.8rem;
+  padding: 0.8rem;
+}
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 0.9rem;
+  overflow: auto;
+  min-height: 0;
+}
+.left-panel > h2 { margin-bottom: 0.6rem; }
+
+.centre {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.8rem;
+  min-width: 0;
+  min-height: 0;
+}
+.graph-pane {
+  display: flex; flex-direction: column;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  min-width: 0; min-height: 0;
+}
+.pane-header {
+  display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;
+  padding: 0.55rem 0.8rem;
+  border-bottom: 1px solid var(--border);
+}
+.pane-actions { display: flex; gap: 0.35rem; flex-wrap: wrap; }
+.graph { flex: 1; min-height: 360px; position: relative; }
+.graph-empty {
+  position: absolute; inset: 0; display: grid; place-items: center;
+  color: var(--muted); padding: 1rem; text-align: center;
+}
+.badge {
+  display: inline-block; font-size: 0.75rem; font-weight: 600;
+  padding: 0.1rem 0.5rem; border-radius: 999px;
+  background: var(--accent-soft); color: var(--accent);
+  vertical-align: middle; text-transform: uppercase; letter-spacing: 0.03em;
+}
+
+.side-tabs { margin-bottom: 0.8rem; border-bottom: 1px solid var(--border); padding-bottom: 0.5rem; }
+.placeholder { color: var(--muted); font-style: italic; }
+
+/* Stack panels on narrow screens. */
+@media (max-width: 1200px) {
+  .layout { grid-template-columns: 1fr; }
+  .centre { grid-template-columns: 1fr; }
+  .graph { min-height: 320px; }
+}
+
+/* ---------- Editor ---------- */
+.field { display: flex; flex-direction: column; gap: 0.25rem; margin-bottom: 0.75rem; }
+.field > label, .field-label { font-size: 0.8rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.03em; }
+.row { display: flex; gap: 0.4rem; align-items: center; flex-wrap: wrap; }
+.row > select, .row > input { flex: 1; }
+.seg { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+.seg button {
+  font: inherit; font-size: 0.9rem; border: none; padding: 0.35rem 0.9rem;
+  background: var(--panel); color: var(--text); cursor: pointer;
+}
+.seg button.active { background: var(--accent); color: var(--accent-text); font-weight: 600; }
+.example-desc { font-size: 0.85rem; color: var(--muted); margin: 0.1rem 0 0; }
+
+.chips { display: flex; flex-wrap: wrap; gap: 0.3rem; align-items: center; }
+.chip {
+  display: inline-flex; align-items: center; gap: 0.2rem;
+  font-family: var(--mono); font-size: 0.85rem;
+  padding: 0.1rem 0.25rem 0.1rem 0.55rem;
+  border-radius: 999px; background: var(--panel-2); border: 1px solid var(--border);
+}
+.chip button {
+  border: none; background: transparent; color: var(--muted); cursor: pointer;
+  font-size: 0.95rem; line-height: 1; padding: 0 0.2rem;
+}
+.chip button:hover { color: var(--err); }
+.chip-add { display: inline-flex; gap: 0.2rem; }
+.chip-add input { width: 4.5rem; padding: 0.15rem 0.35rem; font-family: var(--mono); }
+
+.table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 8px; }
+table.tt { border-collapse: collapse; width: 100%; font-size: 0.85rem; }
+table.tt th, table.tt td { padding: 0.3rem; border-bottom: 1px solid var(--border); text-align: center; }
+table.tt thead th { background: var(--panel-2); font-weight: 600; white-space: nowrap; }
+table.tt tbody tr:last-child td, table.tt tbody tr:last-child th { border-bottom: none; }
+table.tt th.state-cell { text-align: left; white-space: nowrap; }
+table.tt .state-name { width: 4.5rem; font-family: var(--mono); font-weight: 600; }
+table.tt select { font-family: var(--mono); padding: 0.15rem 0.2rem; font-size: 0.85rem; }
+table.tt select.missing { border-color: var(--err); background: var(--err-soft); }
+.cell { display: inline-flex; align-items: center; gap: 0.15rem; }
+.cell .slash { color: var(--muted); }
+.start-mark { color: var(--accent); font-weight: 700; margin-right: 0.15rem; }
+
+.validation { margin-top: 0.75rem; padding: 0.55rem 0.7rem; border-radius: 8px; font-size: 0.85rem; }
+.validation.ok { background: var(--ok-soft); color: var(--ok); }
+.validation.bad { background: var(--err-soft); color: var(--err); }
+.validation ul { margin: 0.3rem 0 0; padding-left: 1.1rem; max-height: 9rem; overflow: auto; }
+.editor-error { color: var(--err); font-size: 0.85rem; min-height: 1.2em; margin: 0.2rem 0 0; }
+
+/* ---------- Learn view ---------- */
+.learn { flex: 1; overflow: auto; padding: 1.2rem; }

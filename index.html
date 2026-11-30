@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Mealy ↔ Moore Conversion Simulator</title>
+  <link rel="stylesheet" href="styles.css" />
+  <!-- Vendored graph libraries, loaded as classic scripts (they register globals).
+       cytoscape-dagre auto-registers itself on window.cytoscape. -->
+  <script src="lib/cytoscape.min.js"></script>
+  <script src="lib/dagre.min.js"></script>
+  <script src="lib/cytoscape-dagre.js"></script>
+  <!-- Apply the saved theme before first paint to avoid a flash. -->
+  <script>
+    try {
+      const t = localStorage.getItem("mm-theme");
+      if (t) document.documentElement.dataset.theme = t;
+      else if (matchMedia("(prefers-color-scheme: dark)").matches) document.documentElement.dataset.theme = "dark";
+    } catch (e) {}
+  </script>
+</head>
+<body>
+  <header class="app-header">
+    <div class="brand">
+      <span class="logo" aria-hidden="true">⇄</span>
+      <div>
+        <h1>Mealy ↔ Moore Conversion Simulator</h1>
+        <p class="subtitle">Automata Theory · Topic 14 · convert machines while preserving output behaviour</p>
+      </div>
+    </div>
+    <nav class="main-tabs" role="tablist">
+      <button class="tab active" role="tab" data-view="simulator" aria-selected="true">Simulator</button>
+      <button class="tab" role="tab" data-view="learn" aria-selected="false">Learn</button>
+    </nav>
+    <button id="theme-toggle" class="btn ghost" title="Toggle light / dark theme">🌙 Dark</button>
+  </header>
+
+  <!-- ===================== Simulator view ===================== -->
+  <main id="view-simulator" class="view layout">
+    <!-- Left: machine editor -->
+    <aside class="panel left-panel" aria-label="Machine editor">
+      <h2>Machine</h2>
+      <div id="editor"></div>
+    </aside>
+
+    <!-- Centre: original and converted graphs side by side -->
+    <section class="centre" aria-label="Graphs">
+      <div class="graph-pane">
+        <div class="pane-header">
+          <h2>Original <span id="original-type" class="badge"></span></h2>
+          <div class="pane-actions" id="original-actions"></div>
+        </div>
+        <div id="graph-original" class="graph"></div>
+      </div>
+      <div class="graph-pane">
+        <div class="pane-header">
+          <h2>Converted <span id="converted-type" class="badge"></span></h2>
+          <div class="pane-actions" id="converted-actions"></div>
+        </div>
+        <div id="graph-converted" class="graph"></div>
+      </div>
+    </section>
+
+    <!-- Right: step log / string tester / equivalence -->
+    <aside class="panel right-panel" aria-label="Steps and testing">
+      <nav class="side-tabs" role="tablist">
+        <button class="tab active" data-side="steps">Steps</button>
+        <button class="tab" data-side="tester">Test string</button>
+        <button class="tab" data-side="verify">Verify</button>
+      </nav>
+      <div class="side-view" id="side-steps"></div>
+      <div class="side-view" id="side-tester" hidden></div>
+      <div class="side-view" id="side-verify" hidden></div>
+    </aside>
+  </main>
+
+  <!-- ===================== Learn view ===================== -->
+  <main id="view-learn" class="view learn" hidden></main>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>

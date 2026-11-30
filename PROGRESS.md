@@ -13,8 +13,8 @@
 - [x] tests: every example converts both ways, passes checkEquivalence and round-trip; edge cases (start state with no incoming edge, unreachable states, single-state machine, invalid/incomplete machine rejected)
 
 ### UI
-- [ ] Layout: header, left panel (machine editor), centre (graph(s)), right panel (step log / tester). Clean, modern, readable on a projector; light and dark theme
-- [ ] Machine editor: choose Mealy/Moore, edit as a transition table (add/remove states, symbols), and load any example from a dropdown; live validation messages
+- [x] Layout: header, left panel (machine editor), centre (graph(s)), right panel (step log / tester). Clean, modern, readable on a projector; light and dark theme
+- [x] Machine editor: choose Mealy/Moore, edit as a transition table (add/remove states, symbols), and load any example from a dropdown; live validation messages
 - [ ] Graph view: Cytoscape with dagre layout; Mealy edges labelled `a/o`; Moore states labelled `q / o`; start-state arrow; draggable nodes
 - [ ] Side-by-side view: original machine on the left, converted machine on the right
 - [ ] Step-by-step mode: Prev / Next / Play / Reset buttons; each step highlights the affected states/edges in both graphs (e.g. incoming edges coloured by output when a state is split) and shows the plain-English `reason` in the log
@@ -92,3 +92,27 @@
   unreachable, single-state, incomplete/bad-output/bad-start rejected). 44 tests pass.
 - Core is complete. Next: UI layout (index.html, styles.css, src/main.js). Load libs as classic
   scripts before the module entry point (see iteration 1 note).
+
+### 2026-12-01 — iteration 5
+- Added `src/core/edit.js` (pure, tested in `tests/edit.test.js`): addState/removeState/renameState,
+  setStart, add/removeInputSymbol, add/removeOutputSymbol, setTransition, setOutput,
+  changeType (reshapes outputs only — NOT a conversion), freshName. All return new machines;
+  results may be temporarily invalid on purpose (editor shows errors live). 51 tests pass.
+- UI shell: `index.html` (header with Simulator/Learn tabs + theme toggle; grid = left editor |
+  centre two graph panes `#graph-original` / `#graph-converted` with `#original-actions` /
+  `#converted-actions` button slots | right panel with side tabs Steps/Test string/Verify →
+  `#side-steps`, `#side-tester`, `#side-verify`; `#view-learn` for the Learn tab).
+  `styles.css` uses CSS variables; dark theme = `[data-theme="dark"]` (saved in localStorage
+  key `mm-theme`, applied by an inline script before paint).
+- `src/ui/dom.js` (`el()` builder, `clear()`), `src/ui/theme.js` (`initTheme`, `onThemeChange`
+  — graphs should subscribe to restyle), `src/ui/editor.js` (`createEditor(container,{onChange})`
+  → `{setMachine(m, exampleId?), getMachine()}`; onChange(machineCopy, {valid, errors, exampleId})).
+  NOTE: `getExample(id)` returns the MACHINE itself (not {machine}).
+- `src/main.js` holds the `app` object {original, valid, errors, result}; on each edit it runs
+  `convert()` and `renderAll()`. Graph panes currently show a text placeholder
+  (`showGraphPlaceholder`) and the Steps tab shows a plain <ol> of reasons — replace these with
+  the Cytoscape view (next item) and the stepper. Tester/Verify/Learn are "coming soon" placeholders.
+- Browser check: headless Chrome is at "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
+  `--headless=new --enable-logging=stderr --virtual-time-budget=4000 --screenshot=... URL` and grep
+  stderr for "CONSOLE" to catch JS errors. Serve with `python3 -m http.server 5173` (or npx serve).
+  Editor interactions were verified with a throwaway probe page (deleted). No console errors.
