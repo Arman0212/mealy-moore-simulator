@@ -131,6 +131,6 @@
   overrode (edges stayed accent-blue). Now uses class `hl-out` + `data(hlColour)`; colour
   properties are no longer in `transition-property` (they rendered washed out mid-transition).
 - For the Minimize toggle (later item): the converted graph will show different state names
-  than the conversion steps refer to. Plan: when minimised, feed the stepper `minimize().steps`
-  (they have the same highlight shape? NO — minimize steps carry `partition`/`states`, not
-  `highlight`; build highlight in the UI from those fields or add `highlight` in minimize.js).
+  than the conversion steps refer to. minimize().steps already carry `highlight` in the same
+  shape (original = unminimised machine, result = minimised), so the stepper can replay them
+  directly: e.g. offer "conversion steps" vs "minimisation steps" in the Steps tab.
