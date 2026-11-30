@@ -9,6 +9,7 @@
 import { createEditor } from "./ui/editor.js";
 import { initTheme } from "./ui/theme.js";
 import { el, clear } from "./ui/dom.js";
+import { createGraph } from "./ui/graph.js";
 import { convert } from "./core/convert.js";
 import { MEALY } from "./core/machine.js";
 import { getExample } from "./core/examples.js";
@@ -63,21 +64,28 @@ function onMachineChange(machine, { valid, errors }) {
   renderAll();
 }
 
+// ---------- Graphs (original on the left, converted on the right) ----------
+const graphs = {
+  original: createGraph($("#graph-original")),
+  converted: createGraph($("#graph-converted")),
+};
+// "Re-layout" puts dragged nodes back where the automatic layout wants them.
+for (const [key, graph] of Object.entries(graphs)) {
+  $(`#${key}-actions`).append(
+    el("button", { class: "btn small", title: "Re-run the automatic layout", onclick: () => graph.relayout() }, "↺ Layout"),
+  );
+}
+
 function renderAll() {
   $("#original-type").textContent = app.original ? typeName(app.original.type) : "";
   $("#converted-type").textContent = app.result ? typeName(app.result.machine.type) : "";
-  // Graph panes — the Cytoscape view is wired in a later step; show a summary for now.
-  showGraphPlaceholder($("#graph-original"), app.original,
-    app.valid ? null : "Fix the validation problems in the editor to see the graph.");
-  showGraphPlaceholder($("#graph-converted"), app.result?.machine,
-    app.valid ? null : "The converted machine appears here once the original is valid.");
+  // The original is drawn even while invalid (missing transitions are simply not drawn),
+  // so students can watch the diagram grow as they fill in the table.
+  graphs.original.setMachine(app.original?.states.length ? app.original : null,
+    "Add a state in the editor to see the graph.");
+  graphs.converted.setMachine(app.result?.machine ?? null,
+    "The converted machine appears here once the original is valid.");
   renderSteps();
-}
-
-function showGraphPlaceholder(container, machine, message) {
-  clear(container);
-  const text = message ?? `${typeName(machine.type)} machine · ${machine.states.length} states`;
-  container.append(el("div", { class: "graph-empty" }, text));
 }
 
 function renderSteps() {
