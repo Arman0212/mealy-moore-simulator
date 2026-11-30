@@ -28,6 +28,18 @@ The automata logic has unit tests that use Node's built-in test runner (Node 18 
 node --test tests/           # or: npm test
 ```
 
+### Smoke-checking the site
+
+`scripts/check-serve.mjs` starts a small static server, fetches `index.html` and every script,
+stylesheet and ES module it imports (following imports recursively), and confirms that each one
+returns 200 and that every named import really is exported. With `--browser` it also opens the page
+in headless Chrome (if installed) and fails on any console output or if no graph was drawn.
+
+```bash
+npm run check                                        # own server + headless Chrome
+node scripts/check-serve.mjs http://localhost:5173/  # check a running `npx serve . -l 5173`
+```
+
 ## Deploying to GitHub Pages
 
 The repository is already a static site, so you can deploy it as it is:
@@ -111,6 +123,7 @@ src/core/                  pure logic (no DOM), unit-tested
   examples.js              preloaded machines
 src/ui/                    DOM code: editor, graph, stepper, tester, verify, learn, io, theme
 tests/                     node --test unit tests
+scripts/check-serve.mjs    smoke check: every file returns 200, imports resolve, no console errors
 ```
 
 ## Suggested team split (5 members)

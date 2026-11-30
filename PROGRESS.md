@@ -26,7 +26,7 @@
 
 ### Finish
 - [x] README.md: what it is, how to run (`npx serve .`), how to deploy to GitHub Pages, feature list, algorithm explanation, suggested 5-member team split
-- [ ] No console errors: serve the app (`npx serve . -l 5173`) and load it with a headless check if possible (e.g. a small Node script fetching index.html and every module path to confirm 200s); fix broken imports
+- [x] No console errors: serve the app (`npx serve . -l 5173`) and load it with a headless check if possible (e.g. a small Node script fetching index.html and every module path to confirm 200s); fix broken imports
 - [ ] Final review: re-read every file, fix bugs, inconsistent naming and dead code; make sure all examples work in the UI paths; all tests pass
 
 ## Notes for the next iteration
@@ -189,3 +189,17 @@
 - README.md written (run, tests, GitHub Pages, features, algorithms, structure, 5-member split).
 - Next: "No console errors" item — write a small Node script (e.g. tests/../scripts/check-serve.mjs)
   that serves/fetches index.html + every module/import path and confirms 200s; then final review.
+
+### 2026-12-01 — iteration 10
+- "No console errors" done. `scripts/check-serve.mjs` (`npm run check`): starts its own
+  zero-dependency static server (or takes a URL, e.g. a running `npx serve . -l 5173`), fetches
+  index.html + every local script/link + every ES module reachable via static imports, expects 200,
+  and checks every named import is really exported by the target. `--browser` also runs headless
+  Chrome (`--enable-logging=stderr --dump-dom`) and fails on ANY console line (Chrome tags all
+  console messages as INFO, so levels can't be told apart; the app logs nothing) or if no
+  `<canvas>` was rendered. Verified that it catches a deliberately missing export and a
+  deliberate console.error (in a scratch copy). Result on the real app: 21 files, 16 modules, all OK.
+- GOTCHA: browser check must use async `spawn` — `spawnSync` blocks the in-process server.
+- GOTCHA: the import regex is anchored at line starts; learn.js has prose containing "from".
+- Added an inline SVG data-URI favicon to index.html (the only 404 under `npx serve`).
+- Next: Final review item (re-read every file, dead code, naming, all examples in UI paths).
