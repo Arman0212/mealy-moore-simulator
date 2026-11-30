@@ -7,8 +7,8 @@
 - [x] machine.js: model, validation, simulate (returns path of states + output tape)
 - [x] convert.js: mooreToMealy with steps
 - [x] convert.js: mealyToMoore with steps (state splitting, start-state edge case, unreachable states)
-- [ ] checkEquivalence + round-trip helper (Mealy→Moore→Mealy and Moore→Mealy→Moore)
-- [ ] minimize.js: remove unreachable states + merge equivalent states (partition refinement), with steps
+- [x] checkEquivalence + round-trip helper (Mealy→Moore→Mealy and Moore→Mealy→Moore)
+- [x] minimize.js: remove unreachable states + merge equivalent states (partition refinement), with steps
 - [ ] examples.js: at least 5 machines: 1's complement (Mealy), "detect 101" sequence detector (Mealy and Moore), mod-3 remainder of binary number (Moore), even/odd parity (Moore), a Mealy machine where one state is entered with 2+ different outputs (so splitting is visible)
 - [ ] tests: every example converts both ways, passes checkEquivalence and round-trip; edge cases (start state with no incoming edge, unreachable states, single-state machine, invalid/incomplete machine rejected)
 
@@ -61,3 +61,22 @@
 - `tests/convert.test.js` (7 tests) uses a local `assertSameBehaviour` helper; switch it to
   `checkEquivalence` once that exists (next item: checkEquivalence + round-trip, likely in convert.js
   or a new `src/core/equivalence.js`).
+
+### 2026-12-01 — iteration 3
+- Added `src/core/equivalence.js` (new module; convert.js stays focused on conversion):
+  - `checkEquivalence(mealy, moore, maxLen=6)` → `{equivalent, checked, maxLen, counterexample:
+    null|{input, inputText, mealyOutput, mooreOutput, position}, error?}`. Args may be in either
+    order; throws unless exactly one Mealy + one Moore. Different input alphabets → `error`.
+  - `compareMachines(a, b, maxLen)` — any type combo (Moore compared without first symbol);
+    counterexample uses `outputA/outputB`. `observableOutput(m, word)`.
+  - `decideEquivalence(a, b)` — exact check via product-machine BFS (used in tests as a safety net).
+  - `roundTrip(machine, maxLen)` → `{original, converted, back, forward, backward, roundTrip, ok,
+    initialOutputPreserved? (Moore only)}`.
+- Added `src/core/minimize.js`: `minimize(m)` → `{machine, steps, origin}`, works for both types.
+  Step kinds: remove-unreachable (always emitted, `states` may be []), initial-partition, refine
+  (with `round`), stable, merge (`states`, `into`), done. Partition steps carry `partition`
+  (array of blocks) for UI colouring. Merged state names are `{q1,q2}`; singletons keep their
+  name. `origin[new] = [old states]` (an ARRAY here, unlike convert.js where it is a string).
+  Moore minimisation is strict (initial output counts).
+- tests/convert.test.js now uses checkEquivalence + decideEquivalence. 26 tests pass.
+- Next: examples.js (5+ machines), then the big example-driven test file.

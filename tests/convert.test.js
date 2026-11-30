@@ -1,17 +1,14 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { validateMachine, simulate, allWords } from "../src/core/machine.js";
+import { validateMachine } from "../src/core/machine.js";
 import { mooreToMealy, mealyToMoore, convert } from "../src/core/convert.js";
+import { checkEquivalence, decideEquivalence } from "../src/core/equivalence.js";
 
-// Compare behaviour on every word up to length `n`: Moore output minus its first
-// symbol must equal the Mealy output. (checkEquivalence will replace this later.)
+// Bounded check on every word up to length n, plus the exact product-machine check.
 function assertSameBehaviour(mealy, moore, n = 6) {
-  for (const w of allWords(mealy.inputAlphabet, n)) {
-    const a = simulate(mealy, w).outputs;
-    const b = simulate(moore, w).outputs;
-    assert.equal(b.length, a.length + 1);
-    assert.deepEqual(b.slice(1), a, `different output on "${w.join("")}"`);
-  }
+  const r = checkEquivalence(mealy, moore, n);
+  assert.equal(r.equivalent, true, `counterexample: ${JSON.stringify(r.counterexample)}`);
+  assert.equal(decideEquivalence(mealy, moore).equivalent, true);
 }
 
 const parity = {
