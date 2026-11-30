@@ -18,7 +18,7 @@
 - [x] Graph view: Cytoscape with dagre layout; Mealy edges labelled `a/o`; Moore states labelled `q / o`; start-state arrow; draggable nodes
 - [x] Side-by-side view: original machine on the left, converted machine on the right
 - [x] Step-by-step mode: Prev / Next / Play / Reset buttons; each step highlights the affected states/edges in both graphs (e.g. incoming edges coloured by output when a state is split) and shows the plain-English `reason` in the log
-- [ ] String tester: input box, runs both machines with animated highlighting of current state and edge; shows both output tapes aligned, with Moore's initial output shaded and a ✅/❌ equivalence verdict
+- [x] String tester: input box, runs both machines with animated highlighting of current state and edge; shows both output tapes aligned, with Moore's initial output shaded and a ✅/❌ equivalence verdict
 - [ ] Equivalence panel: "Verify all strings up to length N" button showing pass or the counterexample
 - [ ] Minimize toggle for the converted machine
 - [ ] Export/import machine as JSON; export each graph as PNG
@@ -134,3 +134,19 @@
   than the conversion steps refer to. minimize().steps already carry `highlight` in the same
   shape (original = unminimised machine, result = minimised), so the stepper can replay them
   directly: e.g. offer "conversion steps" vs "minimisation steps" in the Steps tab.
+
+### 2026-12-01 — iteration 7
+- String tester done. Pure helper `runSideBySide(a, b, input)` added to `src/core/equivalence.js`
+  (tested in equivalence.test.js) → `{ok, error?, input, runA, runB, observableA/B, initialA/B,
+  equal, mismatchAt}`. 52 tests pass.
+- `src/ui/tester.js`: `createTester(container, {onPosition})` → `{setMachines(orig, conv), stop,
+  refresh, setInput}`. Aligned tape table (column 0 = "start"; Moore initial output shaded with a
+  striped background; mismatch column red), Run / Animate (900 ms per symbol) / ◀ ▶, Enter = animate.
+  Verdict ✅/❌ shown once the whole tape is visible. Rows are labelled "Mealy state/out",
+  "Moore state/out" (one machine of each type, so that is unambiguous).
+- main.js: tester gets `app.result.machine` as the converted machine — when the Minimize toggle
+  is added, pass the minimised machine instead. Switching side tabs (`onSideTabChange`) stops
+  both stepper and tester, clears graph highlights, and re-applies the owning tab's highlight.
+  Startup pre-fills the tester with "0110".
+- Verified in headless Chrome with a throwaway probe page (clicks Test string → Animate): graph
+  states/edges turn green, tape reveals column by column, no console errors.

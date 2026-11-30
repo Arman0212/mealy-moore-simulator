@@ -169,3 +169,36 @@ export function roundTrip(machine, maxLen = 6) {
   result.ok = result.forward.equivalent && result.backward.equivalent && result.roundTrip.equivalent;
   return result;
 }
+
+/**
+ * Run two machines on the same input word and line their output tapes up, for the
+ * string tester. Pure (no DOM), so the tester's verdict is unit-tested.
+ *
+ * Returns {
+ *   ok: boolean, error?: string,
+ *   input: [a1..an],
+ *   runA, runB,            // full simulate() results (paths, steps, output tapes)
+ *   observableA, observableB, // n symbols each (Moore initial output removed)
+ *   initialA, initialB,    // Moore's initial output λ(q0), or null for a Mealy machine
+ *   equal: boolean,        // the n-symbol observable outputs match
+ *   mismatchAt: number     // index of the first difference in the observable output, or -1
+ * }
+ */
+export function runSideBySide(a, b, input) {
+  const runA = simulate(a, input);
+  const runB = simulate(b, input);
+  const bad = !runA.ok ? runA : !runB.ok ? runB : null;
+  if (bad) return { ok: false, error: bad.error, input: bad.input };
+  const observableA = a.type === MOORE ? runA.outputs.slice(1) : runA.outputs;
+  const observableB = b.type === MOORE ? runB.outputs.slice(1) : runB.outputs;
+  const mismatchAt = observableA.findIndex((x, i) => x !== observableB[i]);
+  return {
+    ok: true,
+    input: runA.input,
+    runA, runB, observableA, observableB,
+    initialA: a.type === MOORE ? runA.outputs[0] : null,
+    initialB: b.type === MOORE ? runB.outputs[0] : null,
+    equal: mismatchAt === -1 && observableA.length === observableB.length,
+    mismatchAt,
+  };
+}

@@ -254,3 +254,35 @@ table.tt select.missing { border-color: var(--err); background: var(--err-soft);
 .colour-key { margin-top: 0.4rem; font-size: 0.82rem; display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; }
 .key-item { display: inline-flex; align-items: center; gap: 0.25rem; font-family: var(--mono); }
 .swatch { display: inline-block; width: 0.9rem; height: 0.9rem; border-radius: 3px; }
+
+/* ---------- String tester ---------- */
+.hint { font-size: 0.82rem; color: var(--muted); margin: 0.2rem 0 0.5rem; }
+.tester-output { margin-top: 0.4rem; }
+.tape-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 8px; }
+table.tape { border-collapse: collapse; font-family: var(--mono); font-size: 0.95rem; width: 100%; }
+table.tape th, table.tape td {
+  padding: 0.3rem 0.3rem; text-align: center; border-bottom: 1px solid var(--border);
+  min-width: 1.6rem; white-space: nowrap;
+}
+table.tape thead th { background: var(--panel-2); font-size: 0.72rem; color: var(--muted); font-family: inherit; }
+table.tape tbody th {
+  text-align: left; font-family: system-ui, sans-serif; font-size: 0.75rem; font-weight: 600;
+  color: var(--muted); position: sticky; left: 0; background: var(--panel);
+}
+table.tape tr:last-child th, table.tape tr:last-child td { border-bottom: none; }
+table.tape .input-row td { font-weight: 700; }
+table.tape .state-row td { font-size: 0.8rem; color: var(--muted); }
+table.tape .out-row td { font-weight: 700; color: var(--accent); }
+table.tape td.empty { color: var(--border); font-weight: 400; }
+table.tape td.initial, .legend-initial {
+  background: repeating-linear-gradient(45deg, var(--panel-2), var(--panel-2) 4px, var(--border) 4px, var(--border) 6px);
+  color: var(--muted);
+}
+.legend-initial { font-family: var(--mono); padding: 0 0.35rem; border-radius: 3px; font-weight: 700; }
+table.tape .current { outline: 2px solid var(--ok); outline-offset: -2px; background-color: var(--ok-soft); }
+table.tape td.mismatch { background: var(--err-soft); color: var(--err); }
+.verdict { margin-top: 0.6rem; padding: 0.6rem 0.75rem; border-radius: 8px; font-size: 0.9rem; }
+.verdict.ok { background: var(--ok-soft); color: var(--ok); }
+.verdict.bad { background: var(--err-soft); color: var(--err); }
+.verdict.pending { background: var(--panel-2); color: var(--muted); }
+.verdict code { font-weight: 700; }

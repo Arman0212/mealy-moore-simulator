@@ -87,3 +87,36 @@ test("round trips preserve behaviour both ways", () => {
   assert.equal(b.back.type, "moore");
   assert.equal(typeof b.initialOutputPreserved, "boolean");
 });
+
+test("runSideBySide aligns Mealy (n) and Moore (n+1) tapes and gives a verdict", async () => {
+  const { runSideBySide } = await import("../src/core/equivalence.js");
+  const moore = mealyToMoore(splitter).machine;
+  const r = runSideBySide(splitter, moore, "0010");
+  assert.equal(r.ok, true);
+  assert.deepEqual(r.input, ["0", "0", "1", "0"]);
+  assert.equal(r.runA.outputs.length, 4);
+  assert.equal(r.runB.outputs.length, 5);
+  assert.deepEqual(r.observableA, ["a", "b", "b", "a"]);
+  assert.deepEqual(r.observableB, r.observableA);
+  assert.equal(r.initialA, null);
+  assert.equal(typeof r.initialB, "string");
+  assert.equal(r.equal, true);
+  assert.equal(r.mismatchAt, -1);
+
+  // Empty word: Mealy prints nothing, Moore prints only its initial output → still equal.
+  const e = runSideBySide(splitter, moore, "");
+  assert.equal(e.equal, true);
+  assert.equal(e.runB.outputs.length, 1);
+
+  // A broken "conversion" is caught at the right position.
+  const wrong = cloneMachine(moore);
+  for (const q of wrong.states) wrong.outputs[q] = "a";
+  const w = runSideBySide(splitter, wrong, "00");
+  assert.equal(w.equal, false);
+  assert.equal(w.mismatchAt, 1); // "00" → Mealy a b, wrong Moore a a
+
+  // Bad symbols are reported, not thrown.
+  const bad = runSideBySide(splitter, moore, "012");
+  assert.equal(bad.ok, false);
+  assert.match(bad.error, /not in the input alphabet/);
+});

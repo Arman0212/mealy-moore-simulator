@@ -11,6 +11,7 @@ import { initTheme } from "./ui/theme.js";
 import { el, clear } from "./ui/dom.js";
 import { createGraph, outputColour } from "./ui/graph.js";
 import { createStepper } from "./ui/stepper.js";
+import { createTester } from "./ui/tester.js";
 import { convert } from "./core/convert.js";
 import { MEALY } from "./core/machine.js";
 import { getExample } from "./core/examples.js";
@@ -41,6 +42,7 @@ for (const tab of document.querySelectorAll(".side-tabs .tab")) {
   tab.addEventListener("click", () => {
     for (const t of document.querySelectorAll(".side-tabs .tab")) t.classList.toggle("active", t === tab);
     for (const view of document.querySelectorAll(".side-view")) view.hidden = view.id !== `side-${tab.dataset.side}`;
+    onSideTabChange(tab.dataset.side);
   });
 }
 
@@ -87,6 +89,21 @@ function renderAll() {
   graphs.converted.setMachine(app.result?.machine ?? null,
     "The converted machine appears here once the original is valid.");
   renderSteps();
+  tester.setMachines(app.valid ? app.original : null, app.result?.machine ?? null);
+}
+
+// The Steps tab and the Test-string tab both draw on the graphs, so only the visible one may.
+function onSideTabChange(side) {
+  stepper.stop();
+  tester.stop();
+  graphs.original.clearHighlight();
+  graphs.converted.clearHighlight();
+  if (side === "steps") {
+    const i = stepper.index;
+    showStep(i >= 0 && app.result ? app.result.steps[i] : null);
+  } else if (side === "tester") {
+    tester.refresh();
+  }
 }
 
 // ---------- Step-by-step replay of the conversion ----------
@@ -121,7 +138,19 @@ function renderSteps() {
     "conversion; affected states and edges light up in both graphs. Click any step to jump to it.");
 }
 
-$("#side-tester").append(el("p", { class: "placeholder" }, "String tester — coming soon."));
+// ---------- String tester ----------
+// The tester runs both machines on a word; at each animation position it tells us which
+// state each machine is in and which edge it just took, and we mark those in the graphs.
+const tester = createTester($("#side-tester"), {
+  onPosition(pos) {
+    graphs.original.clearHighlight();
+    graphs.converted.clearHighlight();
+    if (!pos) return;
+    graphs.original.setActive(pos.original);
+    graphs.converted.setActive(pos.converted);
+  },
+});
+
 $("#side-verify").append(el("p", { class: "placeholder" }, "Equivalence check — coming soon."));
 $("#view-learn").append(el("p", { class: "placeholder" }, "Theory panel — coming soon."));
 
@@ -129,3 +158,5 @@ $("#view-learn").append(el("p", { class: "placeholder" }, "Theory panel — comi
 const editor = createEditor($("#editor"), { onChange: onMachineChange });
 // Open with the state-splitting demo so the conversion is interesting straight away.
 editor.setMachine(getExample("split-demo-mealy"), "split-demo-mealy");
+// A sample word so the tester shows something straight away.
+tester.setInput("0110");
