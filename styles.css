@@ -286,3 +286,9 @@ table.tape td.mismatch { background: var(--err-soft); color: var(--err); }
 .verdict.bad { background: var(--err-soft); color: var(--err); }
 .verdict.pending { background: var(--panel-2); color: var(--muted); }
 .verdict code { font-weight: 700; }
+
+/* ---------- Verify panel ---------- */
+.verify-output { margin-top: 0.4rem; }
+.verify-output .verdict > div { margin-top: 0.3rem; }
+.verify-output .btn { margin-top: 0.5rem; }
+ul.cex { margin: 0.4rem 0; padding-left: 1.1rem; }

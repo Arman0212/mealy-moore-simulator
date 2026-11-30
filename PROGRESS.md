@@ -19,7 +19,7 @@
 - [x] Side-by-side view: original machine on the left, converted machine on the right
 - [x] Step-by-step mode: Prev / Next / Play / Reset buttons; each step highlights the affected states/edges in both graphs (e.g. incoming edges coloured by output when a state is split) and shows the plain-English `reason` in the log
 - [x] String tester: input box, runs both machines with animated highlighting of current state and edge; shows both output tapes aligned, with Moore's initial output shaded and a ✅/❌ equivalence verdict
-- [ ] Equivalence panel: "Verify all strings up to length N" button showing pass or the counterexample
+- [x] Equivalence panel: "Verify all strings up to length N" button showing pass or the counterexample
 - [ ] Minimize toggle for the converted machine
 - [ ] Export/import machine as JSON; export each graph as PNG
 - [ ] Theory panel ("Learn" tab): short explanation of Mealy vs Moore, both algorithms, the n vs n+1 output note, with a small worked example
@@ -150,3 +150,10 @@
   Startup pre-fills the tester with "0110".
 - Verified in headless Chrome with a throwaway probe page (clicks Test string → Animate): graph
   states/edges turn green, tape reveals column by column, no console errors.
+- Equivalence panel done: `src/ui/verify.js` → `createVerify(container, {onTryCounterexample})`
+  → `{setMachines, verify}`. Uses `compareMachines(original, converted, N)` (N clamped 0..12,
+  refuses > 300 000 words). Shows pass (word count) or the shortest counterexample with both
+  tapes (Moore initial output in brackets) and an "Open in string tester" button
+  (main.js switches tab + `tester.setInput`). Verified both outcomes with a throwaway probe page
+  (a deliberately broken Moore machine). With a real conversion it always passes, as it should.
+- Next: Minimize toggle — remember to feed the minimised machine to graphs.converted, tester AND verify.

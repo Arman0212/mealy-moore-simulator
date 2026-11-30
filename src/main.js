@@ -12,6 +12,7 @@ import { el, clear } from "./ui/dom.js";
 import { createGraph, outputColour } from "./ui/graph.js";
 import { createStepper } from "./ui/stepper.js";
 import { createTester } from "./ui/tester.js";
+import { createVerify } from "./ui/verify.js";
 import { convert } from "./core/convert.js";
 import { MEALY } from "./core/machine.js";
 import { getExample } from "./core/examples.js";
@@ -90,6 +91,7 @@ function renderAll() {
     "The converted machine appears here once the original is valid.");
   renderSteps();
   tester.setMachines(app.valid ? app.original : null, app.result?.machine ?? null);
+  verify.setMachines(app.valid ? app.original : null, app.result?.machine ?? null);
 }
 
 // The Steps tab and the Test-string tab both draw on the graphs, so only the visible one may.
@@ -151,7 +153,14 @@ const tester = createTester($("#side-tester"), {
   },
 });
 
-$("#side-verify").append(el("p", { class: "placeholder" }, "Equivalence check — coming soon."));
+// ---------- Equivalence panel ----------
+// "Verify all strings up to length N"; a counterexample can be opened in the string tester.
+const verify = createVerify($("#side-verify"), {
+  onTryCounterexample(word) {
+    document.querySelector('.side-tabs .tab[data-side="tester"]').click();
+    tester.setInput(word);
+  },
+});
 $("#view-learn").append(el("p", { class: "placeholder" }, "Theory panel — coming soon."));
 
 // ---------- Start ----------
