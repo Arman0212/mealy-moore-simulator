@@ -9,8 +9,8 @@
 - [x] convert.js: mealyToMoore with steps (state splitting, start-state edge case, unreachable states)
 - [x] checkEquivalence + round-trip helper (Mealy→Moore→Mealy and Moore→Mealy→Moore)
 - [x] minimize.js: remove unreachable states + merge equivalent states (partition refinement), with steps
-- [ ] examples.js: at least 5 machines: 1's complement (Mealy), "detect 101" sequence detector (Mealy and Moore), mod-3 remainder of binary number (Moore), even/odd parity (Moore), a Mealy machine where one state is entered with 2+ different outputs (so splitting is visible)
-- [ ] tests: every example converts both ways, passes checkEquivalence and round-trip; edge cases (start state with no incoming edge, unreachable states, single-state machine, invalid/incomplete machine rejected)
+- [x] examples.js: at least 5 machines: 1's complement (Mealy), "detect 101" sequence detector (Mealy and Moore), mod-3 remainder of binary number (Moore), even/odd parity (Moore), a Mealy machine where one state is entered with 2+ different outputs (so splitting is visible)
+- [x] tests: every example converts both ways, passes checkEquivalence and round-trip; edge cases (start state with no incoming edge, unreachable states, single-state machine, invalid/incomplete machine rejected)
 
 ### UI
 - [ ] Layout: header, left panel (machine editor), centre (graph(s)), right panel (step log / tester). Clean, modern, readable on a projector; light and dark theme
@@ -80,3 +80,15 @@
   Moore minimisation is strict (initial output counts).
 - tests/convert.test.js now uses checkEquivalence + decideEquivalence. 26 tests pass.
 - Next: examples.js (5+ machines), then the big example-driven test file.
+
+### 2026-12-01 — iteration 4
+- Added `src/core/examples.js`: `EXAMPLES` = [{id, name, description, machine}] and
+  `getExample(id)` (returns a deep copy, or null). Ids: `ones-complement`, `detect-101-mealy`,
+  `detect-101-moore`, `mod3-moore`, `parity-moore`, `split-demo-mealy` (A and B each entered with
+  y and n → split; start S has no incoming edge → `S/ε`), `unreachable-mealy` (state D unreachable).
+- Added `tests/examples.test.js`: every example is valid, converts both ways, passes
+  checkEquivalence + decideEquivalence + roundTrip, minimises to an equivalent machine; semantic
+  checks (101 detector, mod 3 for 0..63, parity, complement); edge cases (start with no incoming,
+  unreachable, single-state, incomplete/bad-output/bad-start rejected). 44 tests pass.
+- Core is complete. Next: UI layout (index.html, styles.css, src/main.js). Load libs as classic
+  scripts before the module entry point (see iteration 1 note).
