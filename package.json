@@ -1,0 +1,12 @@
+{
+  "name": "mealy-moore-simulator",
+  "version": "1.0.0",
+  "description": "Interactive Mealy <-> Moore machine conversion simulator (Automata Theory, Topic 14)",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "test": "node --test tests/",
+    "start": "npx serve . -l 5173"
+  },
+  "license": "MIT"
+}

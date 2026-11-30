@@ -1,0 +1,46 @@
+# PROGRESS — Mealy ↔ Moore Conversion Simulator
+
+## Checklist
+
+### Core
+- [x] package.json, folder layout, git init, vendored libs in lib/
+- [x] machine.js: model, validation, simulate (returns path of states + output tape)
+- [ ] convert.js: mooreToMealy with steps
+- [ ] convert.js: mealyToMoore with steps (state splitting, start-state edge case, unreachable states)
+- [ ] checkEquivalence + round-trip helper (Mealy→Moore→Mealy and Moore→Mealy→Moore)
+- [ ] minimize.js: remove unreachable states + merge equivalent states (partition refinement), with steps
+- [ ] examples.js: at least 5 machines: 1's complement (Mealy), "detect 101" sequence detector (Mealy and Moore), mod-3 remainder of binary number (Moore), even/odd parity (Moore), a Mealy machine where one state is entered with 2+ different outputs (so splitting is visible)
+- [ ] tests: every example converts both ways, passes checkEquivalence and round-trip; edge cases (start state with no incoming edge, unreachable states, single-state machine, invalid/incomplete machine rejected)
+
+### UI
+- [ ] Layout: header, left panel (machine editor), centre (graph(s)), right panel (step log / tester). Clean, modern, readable on a projector; light and dark theme
+- [ ] Machine editor: choose Mealy/Moore, edit as a transition table (add/remove states, symbols), and load any example from a dropdown; live validation messages
+- [ ] Graph view: Cytoscape with dagre layout; Mealy edges labelled `a/o`; Moore states labelled `q / o`; start-state arrow; draggable nodes
+- [ ] Side-by-side view: original machine on the left, converted machine on the right
+- [ ] Step-by-step mode: Prev / Next / Play / Reset buttons; each step highlights the affected states/edges in both graphs (e.g. incoming edges coloured by output when a state is split) and shows the plain-English `reason` in the log
+- [ ] String tester: input box, runs both machines with animated highlighting of current state and edge; shows both output tapes aligned, with Moore's initial output shaded and a ✅/❌ equivalence verdict
+- [ ] Equivalence panel: "Verify all strings up to length N" button showing pass or the counterexample
+- [ ] Minimize toggle for the converted machine
+- [ ] Export/import machine as JSON; export each graph as PNG
+- [ ] Theory panel ("Learn" tab): short explanation of Mealy vs Moore, both algorithms, the n vs n+1 output note, with a small worked example
+
+### Finish
+- [ ] README.md: what it is, how to run (`npx serve .`), how to deploy to GitHub Pages, feature list, algorithm explanation, suggested 5-member team split
+- [ ] No console errors: serve the app (`npx serve . -l 5173`) and load it with a headless check if possible (e.g. a small Node script fetching index.html and every module path to confirm 200s); fix broken imports
+- [ ] Final review: re-read every file, fix bugs, inconsistent naming and dead code; make sure all examples work in the UI paths; all tests pass
+
+## Notes for the next iteration
+
+### 2026-12-01 — iteration 1
+- Set up git, package.json (`"type": "module"`, `npm test` = `node --test tests/`), .gitignore.
+- Vendored in `lib/`: `cytoscape.min.js` (3.35.0), `cytoscape-dagre.js` (4.1.0), `dagre.min.js` (0.8.5).
+  NOTE: cytoscape-dagre 4.x **bundles its own copy of dagre** and auto-registers on
+  `window.cytoscape` when loaded via a classic `<script>` tag after cytoscape. `dagre.min.js` is
+  vendored as required but is not strictly needed; load order in index.html:
+  cytoscape.min.js → (dagre.min.js) → cytoscape-dagre.js, as classic scripts (not modules).
+- **Node 24 quirk:** `node --test tests/` treats the directory as a module path, so
+  `tests/index.js` exists to import every `*.test.js`. Keep new test files named `*.test.js`.
+- machine.js API: `MEALY`, `MOORE`, `cloneMachine`, `validateMachine` → `{valid, errors}`,
+  `assertValid`, `tokenize`, `simulate(m, input)` → `{ok, error?, input, path, steps[{from,symbol,to,output}], outputs}`
+  (Moore outputs n+1, Mealy n), `reachableStates`, `allWords(alphabet, maxLen)`, `formatWord`,
+  `createBlankMachine(type)`.
