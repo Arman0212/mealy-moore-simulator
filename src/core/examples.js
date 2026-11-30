@@ -12,7 +12,8 @@ export const EXAMPLES = [
     name: "1's complement (Mealy)",
     description:
       "Flips every bit: reading 0 prints 1 and reading 1 prints 0. A single-state Mealy " +
-      "machine. Converting to Moore needs two states (one per output) plus an initial-output copy.",
+      "machine. Converting to Moore needs two states, q0/0 and q0/1 (q0 is entered with both " +
+      "outputs through its own self-loops).",
     machine: {
       type: "mealy",
       states: ["q0"],

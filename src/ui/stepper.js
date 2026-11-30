@@ -118,6 +118,8 @@ export function createStepper(container, { onStep = () => {} } = {}) {
   document.addEventListener("keydown", (ev) => {
     if (container.offsetParent === null || steps.length === 0) return; // hidden tab
     if (ev.target.closest?.("input, select, textarea, [contenteditable]")) return;
+    // Space on a focused button already "clicks" it natively; don't also toggle Play.
+    if (ev.key === " " && ev.target.closest?.("button")) return;
     if (ev.key === "ArrowRight") { stop(); next(); }
     else if (ev.key === "ArrowLeft") prev();
     else if (ev.key === " ") togglePlay();

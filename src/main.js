@@ -13,7 +13,7 @@
 
 import { createEditor } from "./ui/editor.js";
 import { initTheme } from "./ui/theme.js";
-import { el, clear } from "./ui/dom.js";
+import { el } from "./ui/dom.js";
 import { createGraph, outputColour } from "./ui/graph.js";
 import { createStepper } from "./ui/stepper.js";
 import { createTester } from "./ui/tester.js";

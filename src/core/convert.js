@@ -263,7 +263,7 @@ export function mealyToMoore(mealy) {
     }
   }
 
-  // --- 5. Start state (decided before transitions so the step log reads naturally) ---
+  // --- 5. Start state (done before step 4 so the step log reads naturally) ---------
   if (startCopy === null) {
     const first = incoming[mealy.start][0];
     startCopy = copyName[mealy.start][first];

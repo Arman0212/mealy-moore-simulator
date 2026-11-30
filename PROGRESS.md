@@ -27,7 +27,7 @@
 ### Finish
 - [x] README.md: what it is, how to run (`npx serve .`), how to deploy to GitHub Pages, feature list, algorithm explanation, suggested 5-member team split
 - [x] No console errors: serve the app (`npx serve . -l 5173`) and load it with a headless check if possible (e.g. a small Node script fetching index.html and every module path to confirm 200s); fix broken imports
-- [ ] Final review: re-read every file, fix bugs, inconsistent naming and dead code; make sure all examples work in the UI paths; all tests pass
+- [x] Final review: re-read every file, fix bugs, inconsistent naming and dead code; make sure all examples work in the UI paths; all tests pass
 
 ## Notes for the next iteration
 
@@ -203,3 +203,18 @@
 - GOTCHA: the import regex is anchored at line starts; learn.js has prose containing "from".
 - Added an inline SVG data-URI favicon to index.html (the only 404 under `npx serve`).
 - Next: Final review item (re-read every file, dead code, naming, all examples in UI paths).
+
+### 2026-12-01 — iteration 11 (final review)
+- Re-read every core and UI module, index.html and README. Fixes:
+  - examples.js: the 1's-complement description wrongly promised an initial-output copy; q0 has
+    self-loops, so Mealy→Moore gives exactly q0/1 and q0/0 (start q0/1). Description corrected.
+  - stepper.js: Space was ignored only in form fields; with a focused button (e.g. after clicking
+    Play) the native button activation AND the shortcut could both fire. Space on a button is now
+    left to the browser.
+  - main.js: removed the unused `clear` import. convert.js: clarified the step-5-before-step-4 comment.
+- Checked all 8 examples through the real UI in headless Chrome with a throwaway probe page (deleted):
+  example dropdown → steps replayed to the end (conversion, and conversion + minimisation steps
+  with Minimize on) → tester (✅) → Verify N=6 (✅), plus the Learn "open example" link, theme toggle
+  and Mealy/Moore type switch. No errors. (unreachable-mealy uses Σ = {a, b}, so test it with e.g. "abba".)
+- 57 tests pass; `npm run check` reports 21 files at 200, every import resolves, 0 console lines.
+- All checklist items done → DONE written.
