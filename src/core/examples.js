@@ -157,6 +157,29 @@ export const EXAMPLES = [
       },
     },
   },
+  {
+    id: "worked-example-mealy",
+    name: "Worked example from the Learn tab (Mealy)",
+    description:
+      "The small machine used in the Learn tab. q0 is entered with output a (from q0 on 0) and " +
+      "with output b (from q1 on 0), so it splits into q0/a and q0/b; q1 is only entered with b, " +
+      "so it becomes the single state q1/b. 2 Mealy states → 3 Moore states.",
+    machine: {
+      type: "mealy",
+      states: ["q0", "q1"],
+      inputAlphabet: ["0", "1"],
+      outputAlphabet: ["a", "b"],
+      start: "q0",
+      transitions: {
+        q0: { 0: "q0", 1: "q1" },
+        q1: { 0: "q0", 1: "q1" },
+      },
+      outputs: {
+        q0: { 0: "a", 1: "b" },
+        q1: { 0: "b", 1: "b" },
+      },
+    },
+  },
 ];
 
 /** Return a fresh, editable copy of the example with the given id (or null). */

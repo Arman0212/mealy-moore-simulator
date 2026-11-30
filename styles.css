@@ -225,6 +225,24 @@ table.tt select.missing { border-color: var(--err); background: var(--err-soft);
 
 /* ---------- Learn view ---------- */
 .learn { flex: 1; overflow: auto; padding: 1.2rem; }
+.learn-article { max-width: 54rem; margin: 0 auto; font-size: 1.02rem; }
+.learn-article h1 { font-size: 1.6rem; margin-bottom: 0.4rem; }
+.learn-article h2 { font-size: 1.2rem; margin: 1.6rem 0 0.5rem; padding-bottom: 0.25rem; border-bottom: 1px solid var(--border); }
+.learn-article h3 { font-size: 1.05rem; margin-bottom: 0.4rem; color: var(--accent); }
+.learn-article p, .learn-article li { margin: 0.35rem 0; }
+.learn-article .lead { font-size: 1.1rem; color: var(--muted); }
+.learn-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 0.8rem; margin: 0.5rem 0; }
+.learn-card { background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 0.8rem 1rem; box-shadow: var(--shadow); }
+.learn-card p { margin: 0.25rem 0; }
+.learn-formula {
+  font-family: var(--mono); background: var(--accent-soft); border-left: 4px solid var(--accent);
+  padding: 0.5rem 0.8rem; border-radius: 6px; font-weight: 600;
+}
+.learn-steps li { margin: 0.4rem 0; }
+table.learn-table { border-collapse: collapse; margin: 0.5rem 0 0.8rem; font-family: var(--mono); background: var(--panel); width: auto; }
+table.learn-table th, table.learn-table td { border: 1px solid var(--border); padding: 0.3rem 0.8rem; text-align: center; }
+table.learn-table thead th { background: var(--panel-2); font-family: inherit; font-size: 0.85rem; color: var(--muted); }
+table.learn-table tbody th { text-align: left; background: var(--panel-2); }
 
 /* ---------- Step-by-step mode ---------- */
 .stepper-controls { display: flex; gap: 0.35rem; flex-wrap: wrap; margin-bottom: 0.5rem; }

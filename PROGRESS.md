@@ -22,7 +22,7 @@
 - [x] Equivalence panel: "Verify all strings up to length N" button showing pass or the counterexample
 - [x] Minimize toggle for the converted machine
 - [x] Export/import machine as JSON; export each graph as PNG
-- [ ] Theory panel ("Learn" tab): short explanation of Mealy vs Moore, both algorithms, the n vs n+1 output note, with a small worked example
+- [x] Theory panel ("Learn" tab): short explanation of Mealy vs Moore, both algorithms, the n vs n+1 output note, with a small worked example
 
 ### Finish
 - [ ] README.md: what it is, how to run (`npx serve .`), how to deploy to GitHub Pages, feature list, algorithm explanation, suggested 5-member team split
@@ -176,3 +176,14 @@
   (stubbed anchor clicks + a DataTransfer file). 55 tests pass.
 - GOTCHA: native `Element.append(null)` inserts the text "null" — only `el()` skips nulls.
 - Next: Learn tab (theory panel), currently a placeholder appended in main.js.
+
+### 2026-12-01 — iteration 9
+- Learn tab done: `src/ui/learn.js` → `createLearn(container, {onOpenExample(id)})`. Sections:
+  definitions (Mealy vs Moore cards), equivalence / n vs n+1 note, Moore→Mealy, Mealy→Moore
+  (incl. unreachable + start-with-no-incoming cases), worked example, minimisation note.
+  The worked example is COMPUTED with mealyToMoore/mooreToMealy/simulate (step reasons, tables,
+  aligned tapes for "011" with the Moore initial output shaded) so it can't drift from the code.
+  "Open this example in the simulator" loads it into the editor and switches tab (main.js).
+- New example `worked-example-mealy` (2 Mealy states → q0/a, q0/b, q1/b) in examples.js, with a
+  dedicated test in examples.test.js. 57 tests pass. Checked in headless Chrome: no console errors.
+- Next: README.md.

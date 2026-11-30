@@ -148,3 +148,13 @@ test("edge: invalid / incomplete machines are rejected with readable errors", ()
   badStart.start = "nowhere";
   assert.equal(validateMachine(badStart).valid, false);
 });
+
+test("worked example (Learn tab): q0 splits into q0/a + q0/b, q1 stays as q1/b", () => {
+  const { machine } = mealyToMoore(getExample("worked-example-mealy"));
+  assert.deepEqual(machine.states, ["q0/a", "q0/b", "q1/b"]);
+  assert.equal(machine.start, "q0/a");
+  assert.deepEqual(machine.transitions["q1/b"], { 0: "q0/b", 1: "q1/b" });
+  // Input 011: Mealy prints abb, Moore prints a·abb (n+1 symbols, first one dropped).
+  assert.deepEqual(simulate(getExample("worked-example-mealy"), "011").outputs, ["a", "b", "b"]);
+  assert.deepEqual(simulate(machine, "011").outputs, ["a", "a", "b", "b"]);
+});

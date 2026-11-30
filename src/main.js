@@ -18,6 +18,7 @@ import { createGraph, outputColour } from "./ui/graph.js";
 import { createStepper } from "./ui/stepper.js";
 import { createTester } from "./ui/tester.js";
 import { createVerify } from "./ui/verify.js";
+import { createLearn } from "./ui/learn.js";
 import { convert } from "./core/convert.js";
 import { minimize, stateMapFromOrigin, mapHighlight } from "./core/minimize.js";
 import { MEALY, machineToJSON, parseMachineJSON } from "./core/machine.js";
@@ -286,7 +287,14 @@ const verify = createVerify($("#side-verify"), {
     tester.setInput(word);
   },
 });
-$("#view-learn").append(el("p", { class: "placeholder" }, "Theory panel — coming soon."));
+// ---------- Learn tab ----------
+// Theory panel; its worked example can be opened in the simulator.
+createLearn($("#view-learn"), {
+  onOpenExample(id) {
+    editor.setMachine(getExample(id), id);
+    document.querySelector('.main-tabs .tab[data-view="simulator"]').click();
+  },
+});
 
 // ---------- Start ----------
 const editor = createEditor($("#editor"), { onChange: onMachineChange });
